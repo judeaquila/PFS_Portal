@@ -7,12 +7,17 @@ class EmailBackend:
         if email is None:
             email = kwargs.get('username')
 
+        if not email:
+            return None
+
         try:
-            user = User.objects.get(email=email)
+            # Emails are stored with their original local-part casing, so match
+            # case-insensitively to avoid rejecting valid credentials.
+            user = User.objects.get(email__iexact=email.strip())
 
             if user.check_password(password):
                 return user
-        
+
         except User.DoesNotExist:
             return None
         

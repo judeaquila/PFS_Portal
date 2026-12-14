@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, get_user_model
-from .forms import LoginForm, RegistrationForm, AmbassadorRegistrationForm, ConsultantRegistrationForm, CustomPasswordResetForm, CustomSetPasswordForm
+from .forms import LoginForm, RegistrationForm, AmbassadorRegistrationForm, ConsultantRegistrationForm, CustomPasswordResetForm, CustomSetPasswordForm, CustomPasswordChangeForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import update_session_auth_hash
 from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from payments.models import Payment
@@ -177,7 +178,24 @@ def consultant_register(request):
 
 
 
-@anonymous_required
+@login_required
+@require_http_methods(["GET", "POST"])
+def password_change_view(request):
+    """Lets a signed-in user change their password without leaving the portal."""
+    if request.method == "POST":
+        form = CustomPasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            # Keep the current session authenticated after the password changes.
+            update_session_auth_hash(request, user)
+            messages.success(request, "Your password has been updated successfully.")
+            return redirect("accounts:password_change")
+    else:
+        form = CustomPasswordChangeForm(request.user)
+
+    return render(request, "accounts/password_change.html", {"form": form})
+
+
 def password_reset_request_view(request):
     """Handles the initial password reset email request."""
     if request.method == "POST":
@@ -186,25 +204,30 @@ def password_reset_request_view(request):
             form.save(
                 request=request,
                 use_https=request.is_secure(),
-                email_template_name="accounts/password_reset_email.html",
+                email_template_name="accounts/password_reset_email.txt",
+                html_email_template_name="accounts/password_reset_email.html",
                 subject_template_name="accounts/password_reset_subject.txt",
                 from_email=None,
-                extra_email_context={"extra_url_name": "accounts:password_reset_confirm"},
             )
-            return redirect("accounts:password_reset_done")
+            if form.send_failed:
+                form.add_error(
+                    None,
+                    "We couldn't send the reset email right now. Please try again "
+                    "in a few minutes or contact support.",
+                )
+            else:
+                return redirect("accounts:password_reset_done")
     else:
         form = CustomPasswordResetForm()
 
     return render(request, "accounts/password_reset_form.html", {"form": form})
 
 
-@anonymous_required
 def password_reset_done_view(request):
     """Displays confirmation that a password reset email was dispatched."""
     return render(request, "accounts/password_reset_done.html")
 
 
-@anonymous_required
 def password_reset_confirm_view(request, uidb64, token):
     """Validates the reset token and accepts the new password."""
     try:
@@ -233,7 +256,6 @@ def password_reset_confirm_view(request, uidb64, token):
     return render(request, "accounts/password_reset_confirm.html", context)
 
 
-@anonymous_required
 def password_reset_complete_view(request):
     """Informs the user that their password reset was successful."""
     return render(request, "accounts/password_reset_complete.html")

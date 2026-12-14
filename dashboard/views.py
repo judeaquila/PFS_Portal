@@ -25,6 +25,11 @@ from decimal import Decimal
 from payments.forms import HistoricalPaymentRequestForm
 from examinations.models import ExamAttempt, Exam
 from datetime import date, timedelta
+import hmac
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from .models import Enquiry
 
 
 
@@ -3225,7 +3230,7 @@ def verify_custom_payment(request):
 
 @login_required
 @role_required([UserRole.USER])
-@mandatory_docs_required
+# @mandatory_docs_required
 def user_documents_vault(request):
     """
     Manages explicit standalone updates for baseline FDA document types.
@@ -3564,3 +3569,67 @@ def business_profile_view(request):
         'user': user,
     }
     return render(request, 'dashboards/user_business_profile.html', context)
+
+
+@csrf_exempt
+@require_POST
+def ingest_enquiry_webhook(request):
+    expected_secret = getattr(settings, "ENQUIRY_WEBHOOK_SECRET", "")
+    provided_secret = request.headers.get("X-Webhook-Secret", "")
+
+    if not expected_secret or not hmac.compare_digest(expected_secret, provided_secret):
+        return JsonResponse({"success": False, "error": "Unauthorized"}, status=401)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"success": False, "error": "Invalid JSON"}, status=400)
+
+    required_fields = [
+        "first_name",
+        "last_name",
+        "region",
+        "address",
+        "phone_number",
+        "email",
+        "company_name",
+        "service_required",
+        "service_type",
+        "social_handle",
+    ]
+    missing = [field for field in required_fields if not payload.get(field)]
+    if missing:
+        return JsonResponse(
+            {"success": False, "error": f"Missing required fields: {', '.join(missing)}"},
+            status=400,
+        )
+
+    enquiry = Enquiry.objects.create(
+        first_name=payload["first_name"].strip(),
+        last_name=payload["last_name"].strip(),
+        region=payload["region"],
+        address=payload["address"].strip(),
+        phone_number=payload["phone_number"].strip(),
+        email=payload["email"].strip(),
+        company_name=payload["company_name"].strip(),
+        promocode=(payload.get("promocode") or "NONE").strip(),
+        service_required=payload["service_required"],
+        service_type=payload["service_type"],
+        social_platform=payload.get("social_platform") or None,
+        social_handle=payload["social_handle"].strip(),
+        other_enquiry=payload.get("other_enquiry") or None,
+        status="new",
+    )
+
+    return JsonResponse({"success": True, "portal_enquiry_id": enquiry.id}, status=201)
+
+def test_enquiries_view(request):
+    recent_enquiries = Enquiry.objects.order_by("-created_at")[:20]
+    return render(
+        request,
+        "dashboards/test_received.html",
+        {
+            "enquiries": recent_enquiries,
+            "total_count": Enquiry.objects.count(),
+        },
+    )

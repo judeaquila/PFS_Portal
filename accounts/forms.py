@@ -1,6 +1,9 @@
+import logging
 import secrets
 from django import forms
-from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
+from django.core.mail import EmailMultiAlternatives
+from django.template import loader
 from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError
 from .models import UserRole
@@ -261,13 +264,54 @@ class AdminClientCreationForm(forms.ModelForm):
 
 
 
+logger = logging.getLogger(__name__)
+
+
 class CustomPasswordResetForm(TailwindFormMixin, PasswordResetForm):
     """Custom Password Reset Request Form with Tailwind styling."""
+
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={'placeholder': 'you@company.com'})
     )
 
+    # Set when an outgoing reset email could not be delivered. Django's own
+    # implementation silently logs send failures, which makes the UI claim an
+    # email was sent when it was not.
+    send_failed = False
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        subject = loader.render_to_string(subject_template_name, context)
+        # Email subjects must not contain newlines.
+        subject = "".join(subject.splitlines())
+        body = loader.render_to_string(email_template_name, context)
+
+        email_message = EmailMultiAlternatives(subject, body, from_email, [to_email])
+        if html_email_template_name is not None:
+            html_email = loader.render_to_string(html_email_template_name, context)
+            email_message.attach_alternative(html_email, "text/html")
+
+        try:
+            email_message.send()
+        except Exception:
+            self.send_failed = True
+            logger.exception(
+                "Failed to send password reset email to %s", context["user"].pk
+            )
+
 
 class CustomSetPasswordForm(TailwindFormMixin, SetPasswordForm):
     """Custom Set New Password Form with Tailwind styling."""
+    pass
+
+
+class CustomPasswordChangeForm(TailwindFormMixin, PasswordChangeForm):
+    """Change password form for signed-in users with Tailwind styling."""
     pass

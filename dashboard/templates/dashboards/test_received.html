@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port 8077 Enquiry Sync Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #111827; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; font-size: 0.9rem; }
+    th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>Portal (8077) Received Enquiries Test</h1>
+  <p>Total records in port 8077 database: <strong>{{ total_count }}</strong></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Company</th>
+        <th>Service</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in enquiries %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.first_name }} {{ item.last_name }}</td>
+        <td>{{ item.company_name }}</td>
+        <td>{{ item.get_service_required_display }}</td>
+        <td>{{ item.get_service_type_display }}</td>
+        <td>{{ item.get_status_display }}</td>
+        <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7">No enquiries received yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

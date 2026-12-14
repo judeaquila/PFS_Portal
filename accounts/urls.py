@@ -15,6 +15,9 @@ urlpatterns = [
     # Consultant
     path('register/consultant', views.consultant_register, name="consultant-register"),
 
+    # Password Change (signed-in users)
+    path("password/change/", views.password_change_view, name="password_change"),
+
     # Password Reset
     path("password-reset/", views.password_reset_request_view, name="password_reset"),
     path("password-reset/done/", views.password_reset_done_view, name="password_reset_done"),

@@ -23,8 +23,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(
     # Set casting and default values
     DEBUG=(bool, False),
-    EMAIL_PORT=(int, 25),
-    EMAIL_USE_TLS=(bool, False)
+    # Gmail: 465 uses implicit SSL, 587 uses STARTTLS. Port 587 is blocked on
+    # some networks, so 465/SSL is the safer default.
+    EMAIL_PORT=(int, 465),
+    EMAIL_USE_TLS=(bool, False),
+    EMAIL_USE_SSL=(bool, True),
 )
 
 # Take environment variables from .env file
@@ -41,9 +44,6 @@ SECRET_KEY = 'django-insecure-ijjw8g(nju_%nn5t@h3)3=ctq&7g5g8=a+dz^#=3uvpchzj(in
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
-# DEBUG = False
-# ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -172,9 +172,10 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = env('EMAIL_HOST')
 EMAIL_PORT = env('EMAIL_PORT')
 EMAIL_USE_TLS = env('EMAIL_USE_TLS')
-EMAIL_USE_SSL = False
+EMAIL_USE_SSL = env('EMAIL_USE_SSL')
 EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
+EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = 'PFS Online Portal <hologramdigitalx@gmail.com>'
 
 SITE_DOMAIN = 'https://portal.pfsgh.com'
@@ -192,6 +193,10 @@ MAINTENANCE_MODE_TEMPLATE = 'maintenance.html'
 MAINTENANCE_MODE_IGNORE_SUPERUSER = True
 
 IMPERSONATE = {
-    'REDIRECT_URL': reverse_lazy('dashboard:redirect-dashboard'),  # Where to send the admin once impersonation starts (matches your dashboard:redirect-dashboard)
+    'REDIRECT_URL': reverse_lazy('dashboard:redirect-dashboard'),
     'REQUIRE_SUPERUSER': True,
 }
+
+
+ENQUIRY_WEBHOOK_SECRET = "local-dev-shared-secret-change-in-prod"
+PORTAL_ENQUIRY_WEBHOOK_URL = "http://127.0.0.1:8077/dashboard/api/enquiries/ingest/"

@@ -87,4 +87,7 @@ urlpatterns = [
     path('user/payments/', views.user_payment_history, name='user-payments'),
     path('user/payments/payment_requests/', views.user_payment_requests, name='user-payment-requests'),
     path('user/payments/verify_payments/', views.verify_custom_payment, name='verify_custom_payment'),
+
+    path("api/enquiries/ingest/", views.ingest_enquiry_webhook, name="ingest_enquiry_webhook"),
+    path("enquiries/test-received/", views.test_enquiries_view, name="test_enquiries_view"),
 ]
