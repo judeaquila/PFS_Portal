@@ -1,3 +1,4 @@
+import os
 from django.db import models
 from django.conf import settings
 from datetime import date, timedelta
@@ -598,3 +599,71 @@ class EnquiryComment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.author} on {self.created_at}"
+
+
+class TrainingVideo(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    video_file = models.FileField(upload_to="training_materials/videos/")
+    is_published = models.BooleanField(default=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_training_videos",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+class TrainingAudio(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    audio_file = models.FileField(upload_to="training_materials/audios/")
+    is_published = models.BooleanField(default=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_training_audios",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class TrainingDocument(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    document_file = models.FileField(upload_to="training_materials/documents/")
+    is_published = models.BooleanField(default=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_training_documents",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def file_extension(self):
+        if not self.document_file:
+            return ""
+        return os.path.splitext(self.document_file.name)[1].lstrip(".").upper()

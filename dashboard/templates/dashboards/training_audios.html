@@ -1,0 +1,177 @@
+{% extends "dashboards/base_superadmin.html" %}
+
+{% block title %}Training Audios | SuperAdmin Panel{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800/80 pb-5">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-pink-500">Training Materials</p>
+            <h1 class="text-2xl font-bold text-white mt-1">Training Audios</h1>
+            <p class="text-sm text-slate-400 mt-1">Upload training audio recordings and manage the audio library below.</p>
+        </div>
+        <span class="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-slate-950 border border-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-300">
+            <i class="fa-solid fa-headphones text-pink-500"></i>
+            {{ audios|length }} Audio{{ audios|length|pluralize }}
+        </span>
+    </div>
+
+    <!-- Upload Audio Form Card -->
+    <section class="rounded-2xl bg-slate-950 border border-slate-800/80 p-6 shadow-xl">
+        <div class="flex items-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-500">
+                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-white">Upload Training Audio</h2>
+                <p class="text-xs text-slate-400">Supported formats: MP3, WAV, OGG, M4A, AAC.</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="rounded-xl bg-rose-950/40 border border-rose-900/50 p-3.5 text-xs font-medium text-rose-400">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="{{ form.title.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                        Audio Title
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <p class="mt-1.5 text-xs text-rose-400">{{ form.title.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.audio_file.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                        Audio File
+                    </label>
+                    {{ form.audio_file }}
+                    {% if form.audio_file.errors %}
+                        <p class="mt-1.5 text-xs text-rose-400">{{ form.audio_file.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    Description
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <p class="mt-1.5 text-xs text-rose-400">{{ form.description.errors|striptags }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+                <label for="{{ form.is_published.id_for_label }}" class="inline-flex items-center gap-2.5 text-xs font-medium text-slate-300 cursor-pointer">
+                    {{ form.is_published }}
+                    <span>Publish immediately (visible to users)</span>
+                </label>
+
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold px-5 py-3 shadow-lg shadow-pink-600/20 transition cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    Upload Audio
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Uploaded Audios List (Bottom of Page) -->
+    <section class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Uploaded Audios</h2>
+        </div>
+
+        {% if audios %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for audio in audios %}
+                    <article class="rounded-2xl bg-slate-950 border border-slate-800/80 p-5 shadow-lg flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-500 shrink-0">
+                                        <i class="fa-solid fa-volume-high text-sm"></i>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-white truncate">{{ audio.title }}</h3>
+                                </div>
+
+                                {% if audio.is_published %}
+                                    <span class="shrink-0 rounded-full bg-emerald-950/60 border border-emerald-800/50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
+                                        Published
+                                    </span>
+                                {% else %}
+                                    <span class="shrink-0 rounded-full bg-slate-800 border border-slate-700 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400">
+                                        Draft
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if audio.description %}
+                                <p class="text-xs text-slate-400 line-clamp-2">{{ audio.description }}</p>
+                            {% endif %}
+
+                            {% if audio.audio_file %}
+                                <audio controls preload="metadata" class="w-full h-10 rounded-lg">
+                                    <source src="{{ audio.audio_file.url }}">
+                                    Your browser does not support the audio element.
+                                </audio>
+                            {% endif %}
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-800/60 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <div class="truncate">
+                                <span>
+                                    {% if audio.uploaded_by %}
+                                        By {{ audio.uploaded_by.email }}
+                                    {% else %}
+                                        System Upload
+                                    {% endif %}
+                                </span>
+                                <span class="mx-1">&middot;</span>
+                                <span>{{ audio.created_at|date:"M d, Y" }}</span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="{% url 'dashboard:training-audio-detail' audio.pk %}"
+                                   title="View Details"
+                                   class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a href="{% url 'dashboard:training-audio-edit' audio.pk %}"
+                                   title="Edit Audio"
+                                   class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'dashboard:training-audio-delete' audio.pk %}"
+                                   title="Delete Audio"
+                                   class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-rose-400 border border-slate-800 transition">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="rounded-2xl bg-slate-950 border border-slate-800/80 p-10 text-center space-y-2">
+                <div class="mx-auto w-11 h-11 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-headphones"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-300">No training audios uploaded yet</p>
+                <p class="text-xs text-slate-500">Use the upload form above to add your first training audio.</p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

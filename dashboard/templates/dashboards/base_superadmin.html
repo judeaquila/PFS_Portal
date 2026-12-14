@@ -59,7 +59,6 @@
                 Manage Consultants
             </a>
 
-            <!-- User Management -->
             <a href="{% url 'dashboard:admin-user-list' %}" 
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition {% if url_name == 'admin-user-list' %}bg-slate-800/80 text-white border border-slate-700/50 shadow-inner{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
                 <svg class="w-5 h-5 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -68,7 +67,6 @@
                 User Management
             </a>
 
-            <!-- Payments History -->
             <a href="{% url 'dashboard:admin-user-payments' %}" 
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition {% if url_name == 'admin-user-payments' %}bg-slate-800/80 text-white border border-slate-700/50 shadow-inner{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
                 <svg class="w-5 h-5 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +75,6 @@
                 Payment History
             </a>
 
-            <!-- Custom Payments Link -->
             <a href="{% url 'dashboard:admin-create-payment-request' %}" 
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition {% if url_name == 'admin-create-payment-request' %}bg-slate-800/80 text-white border border-slate-700/50 shadow-inner{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
                 <svg class="w-5 h-5 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +83,6 @@
                 Custom Payments
             </a>
 
-            <!-- Questions for Examination -->
             <a href="{% url 'examination:exam_list' %}" 
             class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition {% if 'examination' in request.resolver_match.namespaces or 'question' in url_name %}bg-slate-800/80 text-white border border-slate-700/50 shadow-inner{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
                 <svg class="w-5 h-5 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,6 +90,58 @@
                 </svg>
                 Examinations
             </a>
+
+            <details class="group" {% if url_name == 'training-videos' or url_name == 'training-audios' or url_name == 'training-documents' %}open{% endif %}>
+                <summary class="flex items-center justify-between px-4 py-3 rounded-xl font-medium text-sm transition cursor-pointer list-none {% if url_name == 'training-videos' or url_name == 'training-audios' or url_name == 'training-documents' %}bg-slate-800/80 text-white border border-slate-700/50 shadow-inner{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %} [&::-webkit-details-marker]:hidden">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <span>Training Materials</span>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </summary>
+
+                <div class="mt-1 ml-4 pl-3 border-l border-slate-800 space-y-1">
+                    <!-- Videos -->
+                    <a href="{% url 'dashboard:training-videos' %}" 
+                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm transition {% if url_name == 'training-videos' %}bg-slate-800/80 text-white border border-slate-700/50{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
+                        <svg class="w-4 h-4 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Videos
+                    </a>
+
+                    <!-- Audios -->
+                    <a href="{% url 'dashboard:training-audios' %}" 
+                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm transition {% if url_name == 'training-audios' %}bg-slate-800/80 text-white border border-slate-700/50{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
+                        <svg class="w-4 h-4 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                        Audios
+                    </a>
+
+                    <!-- Documents -->
+                    <a href="{% url 'dashboard:training-documents' %}" 
+                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm transition {% if url_name == 'training-documents' %}bg-slate-800/80 text-white border border-slate-700/50{% else %}text-slate-400 hover:bg-slate-900/60 hover:text-slate-100{% endif %}">
+                        <svg class="w-4 h-4 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Documents
+                    </a>
+
+                    <!-- FAQs -->
+                    <a href="#" 
+                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm transition text-slate-400 hover:bg-slate-900/60 hover:text-slate-100">
+                        <svg class="w-4 h-4 text-pink-500/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        FAQs
+                    </a>
+                </div>
+            </details>
             
             {% endwith %}
         </nav>

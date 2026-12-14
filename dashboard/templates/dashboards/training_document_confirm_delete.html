@@ -1,0 +1,34 @@
+{% extends "dashboards/base_superadmin.html" %}
+
+{% block title %}Delete {{ document.title }} | Training Documents{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto mt-8">
+    <div class="rounded-2xl bg-slate-950 border border-slate-800/80 p-6 shadow-xl space-y-5">
+        <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-rose-950/50 border border-rose-900/50 flex items-center justify-center text-rose-400 shrink-0">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            </div>
+            <div class="space-y-1">
+                <h1 class="text-lg font-bold text-white">Delete Training Document</h1>
+                <p class="text-sm text-slate-400">
+                    Are you sure you want to delete <strong class="text-slate-200">"{{ document.title }}"</strong>? This action cannot be undone.
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800/60">
+            {% csrf_token %}
+            <a href="{% url 'dashboard:training-documents' %}"
+               class="rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-4 py-2.5 text-xs font-semibold transition">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-5 py-2.5 shadow-lg shadow-rose-600/20 transition cursor-pointer">
+                <i class="fa-solid fa-trash"></i>
+                Yes, Delete Document
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

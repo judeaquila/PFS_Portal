@@ -8,9 +8,9 @@ from accounts.models import UserRole
 from accounts.forms import AdminClientCreationForm
 from common.decorators import role_required, mandatory_docs_required
 from common.utils import get_required_document_types
-from .forms import BaseUserProfileForm, ClientProfileForm, AmbassadorVerificationForm, ConsultantVerificationForm, AdminUserManagementForm, BusinessProfileForm, AvailabilityForm
+from .forms import BaseUserProfileForm, ClientProfileForm, AmbassadorVerificationForm, ConsultantVerificationForm, AdminUserManagementForm, BusinessProfileForm, AvailabilityForm, TrainingVideoForm, TrainingAudioForm, TrainingDocumentForm
 from django.contrib import messages
-from .models import ClientDocument, ClientRegion, DocumentType, DocumentStatus, ActivityLog, LogCategory, ProductCategory, ClientProject, ClientPackage as PackageChoices, ActivityStatus, PaymentStatus, ProjectActivity, ProjectGroup, ActivityNote, AmbassadorProfile, AmbassadorAssignment, ConsultantProfile, Availability, ConsultantAssignment
+from .models import ClientDocument, ClientRegion, DocumentType, DocumentStatus, ActivityLog, LogCategory, ProductCategory, ClientProject, ClientPackage as PackageChoices, ActivityStatus, PaymentStatus, ProjectActivity, ProjectGroup, ActivityNote, AmbassadorProfile, AmbassadorAssignment, ConsultantProfile, Availability, Enquiry, TrainingVideo, TrainingAudio, TrainingDocument
 from django.contrib.auth import get_user_model
 from django.db.models import Q, Count, Max, F, Sum, OuterRef, Subquery
 from django.utils import timezone
@@ -29,7 +29,6 @@ import hmac
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from .models import Enquiry
 
 
 
@@ -1251,6 +1250,249 @@ def admin_review_client_portfolio(request, client_id):
         'total_queue_count': len(master_queue_ids),
     }
     return render(request, "dashboards/superadmin_audit_client.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_videos_view(request):
+    if request.method == "POST":
+        form = TrainingVideoForm(request.POST, request.FILES)
+        if form.is_valid():
+            video = form.save(commit=False)
+            video.uploaded_by = request.user
+            video.save()
+            messages.success(request, f'Training video "{video.title}" uploaded successfully.')
+            return redirect("dashboard:training-videos")
+        messages.warning(request, "Please fix the errors in the upload form below.")
+    else:
+        form = TrainingVideoForm(initial={"is_published": True})
+
+    videos = TrainingVideo.objects.select_related("uploaded_by").all()
+
+    context = {
+        "form": form,
+        "videos": videos,
+    }
+    return render(request, "dashboards/training_videos.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_video_detail(request, pk):
+    video = get_object_or_404(
+        TrainingVideo.objects.select_related("uploaded_by"), pk=pk
+    )
+    context = {
+        "video": video,
+    }
+    return render(request, "dashboards/training_video_detail.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_video_edit(request, pk):
+    video = get_object_or_404(TrainingVideo, pk=pk)
+    old_file = video.video_file
+
+    if request.method == "POST":
+        form = TrainingVideoForm(request.POST, request.FILES, instance=video)
+        if form.is_valid():
+            updated_video = form.save()
+            # Clean up old file if a new video file replaced it
+            if "video_file" in request.FILES and old_file and old_file != updated_video.video_file:
+                old_file.delete(save=False)
+            messages.success(request, f'Training video "{updated_video.title}" updated.')
+            return redirect("dashboard:training-videos")
+        messages.warning(request, "Please fix the errors below.")
+    else:
+        form = TrainingVideoForm(instance=video)
+
+    context = {
+        "form": form,
+        "video": video,
+    }
+    return render(request, "dashboards/training_video_edit.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_video_delete(request, pk):
+    video = get_object_or_404(TrainingVideo, pk=pk)
+
+    if request.method == "POST":
+        title = video.title
+        if video.video_file:
+            video.video_file.delete(save=False)
+        video.delete()
+        messages.success(request, f'Training video "{title}" deleted.')
+        return redirect("dashboard:training-videos")
+
+    context = {
+        "video": video,
+    }
+    return render(request, "dashboards/training_video_confirm_delete.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_audios_view(request):
+    if request.method == "POST":
+        form = TrainingAudioForm(request.POST, request.FILES)
+        if form.is_valid():
+            audio = form.save(commit=False)
+            audio.uploaded_by = request.user
+            audio.save()
+            messages.success(request, f'Training audio "{audio.title}" uploaded successfully.')
+            return redirect("dashboard:training-audios")
+        messages.warning(request, "Please fix the errors in the upload form below.")
+    else:
+        form = TrainingAudioForm(initial={"is_published": True})
+
+    audios = TrainingAudio.objects.select_related("uploaded_by").all()
+
+    context = {
+        "form": form,
+        "audios": audios,
+    }
+
+    return render(request, "dashboards/training_audios.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_audio_detail(request, pk):
+    audio = get_object_or_404(
+        TrainingAudio.objects.select_related("uploaded_by"), pk=pk
+    )
+    context = {
+        "audio": audio,
+    }
+    return render(request, "dashboards/training_audio_detail.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_audio_edit(request, pk):
+    audio = get_object_or_404(TrainingAudio, pk=pk)
+    old_file = audio.audio_file
+
+    if request.method == "POST":
+        form = TrainingAudioForm(request.POST, request.FILES, instance=audio)
+        if form.is_valid():
+            updated_audio = form.save()
+            if "audio_file" in request.FILES and old_file and old_file != updated_audio.audio_file:
+                old_file.delete(save=False)
+            messages.success(request, f'Training audio "{updated_audio.title}" updated.')
+            return redirect("dashboard:training-audios")
+        messages.warning(request, "Please fix the errors below.")
+    else:
+        form = TrainingAudioForm(instance=audio)
+
+    context = {
+        "form": form,
+        "audio": audio,
+    }
+    return render(request, "dashboards/training_audio_edit.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_audio_delete(request, pk):
+    audio = get_object_or_404(TrainingAudio, pk=pk)
+
+    if request.method == "POST":
+        title = audio.title
+        if audio.audio_file:
+            audio.audio_file.delete(save=False)
+        audio.delete()
+        messages.success(request, f'Training audio "{title}" deleted.')
+        return redirect("dashboard:training-audios")
+    
+    context = {
+        "audio": audio,
+    }
+    return render(request, "dashboards/training_audio_confirm_delete.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_documents_view(request):
+    if request.method == "POST":
+        form = TrainingDocumentForm(request.POST, request.FILES)
+        if form.is_valid():
+            doc = form.save(commit=False)
+            doc.uploaded_by = request.user
+            doc.save()
+            messages.success(request, f'Training document "{doc.title}" uploaded successfully.')
+            return redirect("dashboard:training-documents")
+        messages.warning(request, "Please fix the errors in the upload form below.")
+    else:
+        form = TrainingDocumentForm(initial={"is_published": True})
+
+    documents = TrainingDocument.objects.select_related("uploaded_by").all()
+
+    context = {
+        "form": form,
+        "documents": documents,
+    }
+    return render(request, "dashboards/training_documents.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_document_detail(request, pk):
+    document = get_object_or_404(
+        TrainingDocument.objects.select_related("uploaded_by"), pk=pk
+    )
+    context = {
+        "document": document,
+    }
+    return render(request, "dashboards/training_document_detail.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_document_edit(request, pk):
+    document = get_object_or_404(TrainingDocument, pk=pk)
+    old_file = document.document_file
+
+    if request.method == "POST":
+        form = TrainingDocumentForm(request.POST, request.FILES, instance=document)
+        if form.is_valid():
+            updated_doc = form.save()
+            if "document_file" in request.FILES and old_file and old_file != updated_doc.document_file:
+                old_file.delete(save=False)
+            messages.success(request, f'Training document "{updated_doc.title}" updated.')
+            return redirect("dashboard:training-documents")
+        messages.warning(request, "Please fix the errors below.")
+    else:
+        form = TrainingDocumentForm(instance=document)
+
+    context = {
+        "form": form,
+        "document": document,
+    }
+    return render(request, "dashboards/training_document_edit.html", context)
+
+
+@login_required
+@role_required([UserRole.SUPER_ADMIN])
+def training_document_delete(request, pk):
+    document = get_object_or_404(TrainingDocument, pk=pk)
+
+    if request.method == "POST":
+        title = document.title
+        if document.document_file:
+            document.document_file.delete(save=False)
+        document.delete()
+        messages.success(request, f'Training document "{title}" deleted.')
+        return redirect("dashboard:training-documents")
+
+    context = {
+        "document": document,
+    }
+
+    return render(request, "dashboards/training_document_confirm_delete.html", context)
 
 
 
@@ -2967,6 +3209,72 @@ def ambassador_profile(request):
         'profile': profile,
     }
     return render(request, 'dashboards/ambassador_profile.html', context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_videos(request):
+    videos = TrainingVideo.objects.filter(is_published=True).select_related("uploaded_by")
+    context = {
+        "videos": videos,
+    }
+    return render(request, "dashboards/associate_training_videos.html", context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_video_detail(request, pk):
+    video = get_object_or_404(
+        TrainingVideo.objects.select_related("uploaded_by"), pk=pk, is_published=True
+    )
+    context = {
+        "video": video,
+    }
+    return render(request, "dashboards/associate_training_video_detail.html", context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_audios(request):
+    audios = TrainingAudio.objects.filter(is_published=True).select_related("uploaded_by")
+    context = {
+        "audios": audios,
+    }
+    return render(request, "dashboards/associate_training_audios.html", context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_audio_detail(request, pk):
+    audio = get_object_or_404(
+        TrainingAudio.objects.select_related("uploaded_by"), pk=pk, is_published=True
+    )
+    context = {
+        "audio": audio,
+    }
+    return render(request, "dashboards/associate_training_audio_detail.html", context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_documents(request):
+    documents = TrainingDocument.objects.filter(is_published=True).select_related("uploaded_by")
+    context = {
+        "documents": documents, 
+    }
+    return render(request, "dashboards/associate_training_documents.html", context)
+
+
+@login_required
+@role_required([UserRole.AMBASSADOR])
+def associate_training_document_detail(request, pk):
+    document = get_object_or_404(
+        TrainingDocument.objects.select_related("uploaded_by"), pk=pk, is_published=True
+    )
+    context = {
+        "document": document,
+    }
+    return render(request, "dashboards/associate_training_document_detail.html", context)
 
 
 

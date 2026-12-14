@@ -1,0 +1,68 @@
+{% extends "dashboards/base_superadmin.html" %}
+
+{% block title %}{{ audio.title }} | Training Audios{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800/80 pb-5">
+        <div>
+            <a href="{% url 'dashboard:training-audios' %}"
+               class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-pink-400 transition mb-2">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Training Audios
+            </a>
+            <h1 class="text-2xl font-bold text-white">{{ audio.title }}</h1>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'dashboard:training-audio-edit' audio.pk %}"
+               class="inline-flex items-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-800 px-4 py-2.5 text-xs font-semibold transition">
+                <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                Edit
+            </a>
+            <a href="{% url 'dashboard:training-audio-delete' audio.pk %}"
+               class="inline-flex items-center gap-2 rounded-xl bg-rose-950/40 hover:bg-rose-950/70 text-rose-400 border border-rose-900/50 px-4 py-2.5 text-xs font-semibold transition">
+                <i class="fa-solid fa-trash"></i>
+                Delete
+            </a>
+        </div>
+    </div>
+
+    <div class="rounded-2xl bg-slate-950 border border-slate-800/80 p-6 shadow-xl space-y-5">
+        {% if audio.audio_file %}
+            <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+                <audio controls class="w-full">
+                    <source src="{{ audio.audio_file.url }}">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+        {% endif %}
+
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            {% if audio.is_published %}
+                <span class="rounded-full bg-emerald-950/60 border border-emerald-800/50 px-3 py-1 font-semibold text-emerald-400">
+                    Published
+                </span>
+            {% else %}
+                <span class="rounded-full bg-slate-800 border border-slate-700 px-3 py-1 font-semibold text-slate-400">
+                    Draft
+                </span>
+            {% endif %}
+            <span class="text-slate-400">
+                Uploaded by <strong class="text-slate-200">{{ audio.uploaded_by.email|default:"System Upload" }}</strong>
+            </span>
+            <span class="text-slate-600">&middot;</span>
+            <span class="text-slate-400">{{ audio.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+
+        {% if audio.description %}
+            <div class="pt-3 border-t border-slate-800/60">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Description</h2>
+                <p class="text-sm text-slate-300 whitespace-pre-line leading-relaxed">{{ audio.description }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

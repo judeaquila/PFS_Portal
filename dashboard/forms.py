@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import AmbassadorProfile, ConsultantProfile, Availability
+from .models import AmbassadorProfile, ConsultantProfile, Availability, TrainingVideo, TrainingAudio, TrainingDocument
 
-
+ALLOWED_VIDEO_EXTENSIONS = (".mp4", ".webm", ".ogg", ".mov")
+ALLOWED_AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg", ".m4a", ".aac")
+ALLOWED_DOCUMENT_EXTENSIONS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv")
 
 User = get_user_model()
 
@@ -134,3 +136,124 @@ class AvailabilityForm(forms.ModelForm):
             )
 
         return cleaned
+
+
+class TrainingVideoForm(forms.ModelForm):
+    class Meta:
+        model = TrainingVideo
+        fields = ["title", "description", "video_file", "is_published"]
+        widgets = {
+            "title": forms.TextInput(
+                attrs={
+                    "placeholder": "e.g., Onboarding Walkthrough Part 1",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Optional summary or notes for trainees...",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "video_file": forms.ClearableFileInput(
+                attrs={
+                    "accept": "video/mp4,video/webm,video/ogg,video/quicktime",
+                    "class": "block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500/10 file:text-pink-400 hover:file:bg-pink-500/20 cursor-pointer rounded-xl bg-slate-950 border border-slate-800 p-1.5",
+                }
+            ),
+            "is_published": forms.CheckboxInput(
+                attrs={
+                    "class": "h-4 w-4 rounded border-slate-700 bg-slate-950 text-pink-500 focus:ring-pink-500",
+                }
+            ),
+        }
+
+    def clean_video_file(self):
+        video = self.cleaned_data.get("video_file")
+        if video and not video.name.lower().endswith(ALLOWED_VIDEO_EXTENSIONS):
+            raise forms.ValidationError(
+                "Unsupported video format. Please upload an MP4, WebM, OGG, or MOV file."
+            )
+        return video
+
+
+class TrainingAudioForm(forms.ModelForm):
+    class Meta:
+        model = TrainingAudio
+        fields = ["title", "description", "audio_file", "is_published"]
+        widgets = {
+            "title": forms.TextInput(
+                attrs={
+                    "placeholder": "e.g., Client Discovery Call Breakdown",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Optional notes, timestamps, or key takeaways...",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "audio_file": forms.ClearableFileInput(
+                attrs={
+                    "accept": "audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,audio/aac",
+                    "class": "block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500/10 file:text-pink-400 hover:file:bg-pink-500/20 cursor-pointer rounded-xl bg-slate-950 border border-slate-800 p-1.5",
+                }
+            ),
+            "is_published": forms.CheckboxInput(
+                attrs={
+                    "class": "h-4 w-4 rounded border-slate-700 bg-slate-950 text-pink-500 focus:ring-pink-500",
+                }
+            ),
+        }
+
+    def clean_audio_file(self):
+        audio = self.cleaned_data.get("audio_file")
+        if audio and not audio.name.lower().endswith(ALLOWED_AUDIO_EXTENSIONS):
+            raise forms.ValidationError(
+                "Unsupported audio format. Please upload an MP3, WAV, OGG, M4A, or AAC file."
+            )
+        return audio
+
+
+
+class TrainingDocumentForm(forms.ModelForm):
+    class Meta:
+        model = TrainingDocument
+        fields = ["title", "description", "document_file", "is_published"]
+        widgets = {
+            "title": forms.TextInput(
+                attrs={
+                    "placeholder": "e.g., Standard Operating Procedures Guide",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Optional overview, version notes, or instructions...",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
+            "document_file": forms.ClearableFileInput(
+                attrs={
+                    "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv",
+                    "class": "block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500/10 file:text-pink-400 hover:file:bg-pink-500/20 cursor-pointer rounded-xl bg-slate-950 border border-slate-800 p-1.5",
+                }
+            ),
+            "is_published": forms.CheckboxInput(
+                attrs={
+                    "class": "h-4 w-4 rounded border-slate-700 bg-slate-950 text-pink-500 focus:ring-pink-500",
+                }
+            ),
+        }
+
+    def clean_document_file(self):
+        doc = self.cleaned_data.get("document_file")
+        if doc and not doc.name.lower().endswith(ALLOWED_DOCUMENT_EXTENSIONS):
+            raise forms.ValidationError(
+                "Unsupported document format. Please upload a PDF, Word, Excel, PowerPoint, TXT, or CSV file."
+            )
+        return doc
