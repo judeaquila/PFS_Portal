@@ -13,7 +13,7 @@
             Back to Training Videos
         </a>
         <h1 class="text-2xl font-bold text-white">Edit Training Video</h1>
-        <p class="text-sm text-slate-400 mt-1">Update details or replace the video file for "{{ video.title }}".</p>
+        <p class="text-sm text-slate-400 mt-1">Update details, replace the video file, or update the YouTube URL for "{{ video.title }}".</p>
     </div>
 
     <!-- Form Card -->
@@ -27,17 +27,17 @@
                 </div>
             {% endif %}
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                    <label for="{{ form.title.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-                        Video Title
-                    </label>
-                    {{ form.title }}
-                    {% if form.title.errors %}
-                        <p class="mt-1.5 text-xs text-rose-400">{{ form.title.errors|striptags }}</p>
-                    {% endif %}
-                </div>
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                    Video Title
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="mt-1.5 text-xs text-rose-400">{{ form.title.errors|striptags }}</p>
+                {% endif %}
+            </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label for="{{ form.video_file.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                         Replace Video File (Optional)
@@ -50,6 +50,21 @@
                     {% endif %}
                     {% if form.video_file.errors %}
                         <p class="mt-1.5 text-xs text-rose-400">{{ form.video_file.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.youtube_url.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                        YouTube URL (Optional)
+                    </label>
+                    {{ form.youtube_url }}
+                    {% if video.youtube_url %}
+                        <p class="mt-1.5 text-[11px] text-slate-500 truncate">
+                            Current link: <a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-pink-400 hover:underline">{{ video.youtube_url }}</a>
+                        </p>
+                    {% endif %}
+                    {% if form.youtube_url.errors %}
+                        <p class="mt-1.5 text-xs text-rose-400">{{ form.youtube_url.errors|striptags }}</p>
                     {% endif %}
                 </div>
             </div>

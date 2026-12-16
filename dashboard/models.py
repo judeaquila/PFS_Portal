@@ -2,6 +2,11 @@ import os
 from django.db import models
 from django.conf import settings
 from datetime import date, timedelta
+import re
+from urllib.parse import parse_qs, urlparse
+from django.db import models
+
+YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 
 class ConsultantProfile(models.Model):
@@ -601,10 +606,34 @@ class EnquiryComment(models.Model):
         return f"Comment by {self.author} on {self.created_at}"
 
 
+def extract_youtube_id(url: str) -> str:
+    if not url:
+        return ""
+    parsed = urlparse(url.strip())
+    host = (parsed.netloc or "").lower().removeprefix("www.")
+    path_parts = [p for p in (parsed.path or "").split("/") if p]
+
+    video_id = ""
+    if host == "youtu.be" and path_parts:
+        video_id = path_parts[0]
+    elif host.endswith("youtube.com") or host.endswith("youtube-nocookie.com"):
+        if parsed.path == "/watch":
+            video_id = parse_qs(parsed.query).get("v", [""])[0]
+        elif len(path_parts) >= 2 and path_parts[0] in ("embed", "shorts", "live", "v"):
+            video_id = path_parts[1]
+
+    return video_id if YOUTUBE_ID_RE.match(video_id) else ""
+
+
 class TrainingVideo(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
-    video_file = models.FileField(upload_to="training_materials/videos/")
+    video_file = models.FileField(
+        upload_to="training_materials/videos/",
+        blank=True,
+        null=True,
+    )
+    youtube_url = models.URLField(blank=True)
     is_published = models.BooleanField(default=True)
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -620,6 +649,20 @@ class TrainingVideo(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def youtube_id(self) -> str:
+        return extract_youtube_id(self.youtube_url)
+
+    @property
+    def is_youtube(self) -> bool:
+        return bool(self.youtube_id)
+
+    @property
+    def youtube_embed_url(self) -> str:
+        vid = self.youtube_id
+        return f"https://www.youtube-nocookie.com/embed/{vid}" if vid else ""
+
 
 class TrainingAudio(models.Model):
     title = models.CharField(max_length=200)
@@ -667,3 +710,5 @@ class TrainingDocument(models.Model):
         if not self.document_file:
             return ""
         return os.path.splitext(self.document_file.name)[1].lstrip(".").upper()
+
+

@@ -33,7 +33,14 @@
     <!-- Player & Metadata Card -->
     <div class="rounded-2xl bg-slate-950 border border-slate-800/80 overflow-hidden shadow-xl">
         <div class="bg-black aspect-video w-full border-b border-slate-800/80">
-            {% if video.video_file %}
+            {% if video.is_youtube %}
+                <iframe src="{{ video.youtube_embed_url }}"
+                        title="{{ video.title }}"
+                        class="w-full h-full"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            {% elif video.video_file %}
                 <video controls class="w-full h-full object-contain">
                     <source src="{{ video.video_file.url }}">
                     Your browser does not support the video tag.
@@ -43,6 +50,11 @@
 
         <div class="p-6 space-y-4">
             <div class="flex flex-wrap items-center gap-3 text-xs">
+                {% if video.is_youtube %}
+                    <span class="rounded-full bg-rose-950/60 border border-rose-800/50 px-3 py-1 font-semibold text-rose-400">
+                        YouTube Embed
+                    </span>
+                {% endif %}
                 {% if video.is_published %}
                     <span class="rounded-full bg-emerald-950/60 border border-emerald-800/50 px-3 py-1 font-semibold text-emerald-400">
                         Published
@@ -58,6 +70,15 @@
                 <span class="text-slate-600">&middot;</span>
                 <span class="text-slate-400">{{ video.created_at|date:"M d, Y H:i" }}</span>
             </div>
+
+            {% if video.youtube_url %}
+                <div class="text-xs text-slate-400">
+                    Source URL:
+                    <a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="text-pink-400 hover:underline break-all">
+                        {{ video.youtube_url }}
+                    </a>
+                </div>
+            {% endif %}
 
             {% if video.description %}
                 <div class="pt-2 border-t border-slate-800/60">

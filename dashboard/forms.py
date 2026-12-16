@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import AmbassadorProfile, ConsultantProfile, Availability, TrainingVideo, TrainingAudio, TrainingDocument
+from .models import AmbassadorProfile, ConsultantProfile, Availability, TrainingVideo, TrainingAudio, TrainingDocument, extract_youtube_id
+
 
 ALLOWED_VIDEO_EXTENSIONS = (".mp4", ".webm", ".ogg", ".mov")
 ALLOWED_AUDIO_EXTENSIONS = (".mp3", ".wav", ".ogg", ".m4a", ".aac")
@@ -141,7 +142,7 @@ class AvailabilityForm(forms.ModelForm):
 class TrainingVideoForm(forms.ModelForm):
     class Meta:
         model = TrainingVideo
-        fields = ["title", "description", "video_file", "is_published"]
+        fields = ["title", "description", "video_file", "youtube_url", "is_published"]
         widgets = {
             "title": forms.TextInput(
                 attrs={
@@ -162,6 +163,12 @@ class TrainingVideoForm(forms.ModelForm):
                     "class": "block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-500/10 file:text-pink-400 hover:file:bg-pink-500/20 cursor-pointer rounded-xl bg-slate-950 border border-slate-800 p-1.5",
                 }
             ),
+            "youtube_url": forms.URLInput(
+                attrs={
+                    "placeholder": "https://www.youtube.com/watch?v=... or https://youtu.be/...",
+                    "class": "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:border-pink-500 focus:outline-none",
+                }
+            ),
             "is_published": forms.CheckboxInput(
                 attrs={
                     "class": "h-4 w-4 rounded border-slate-700 bg-slate-950 text-pink-500 focus:ring-pink-500",
@@ -176,6 +183,24 @@ class TrainingVideoForm(forms.ModelForm):
                 "Unsupported video format. Please upload an MP4, WebM, OGG, or MOV file."
             )
         return video
+
+    def clean_youtube_url(self):
+        url = (self.cleaned_data.get("youtube_url") or "").strip()
+        if url and not extract_youtube_id(url):
+            raise forms.ValidationError("Please enter a valid YouTube video URL.")
+        return url
+
+    def clean(self):
+        cleaned_data = super().clean()
+        video_file = cleaned_data.get("video_file")
+        youtube_url = cleaned_data.get("youtube_url")
+        existing_file = self.instance.video_file if self.instance and self.instance.pk else None
+
+        if not video_file and not existing_file and not youtube_url:
+            raise forms.ValidationError(
+                "Provide either a video file upload or a YouTube URL."
+            )
+        return cleaned_data
 
 
 class TrainingAudioForm(forms.ModelForm):
